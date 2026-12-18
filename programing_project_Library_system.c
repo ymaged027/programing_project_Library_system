@@ -138,6 +138,38 @@ int delete(book b[],int count)
     return count;//returns the new count
 }
 
+/*===Print function===*/
+void print(book b[], int count)
+{
+    if (count==0)
+    {
+        printf("No books to print\n");
+        return;
+    }
+
+    for(int i=0;i<count-1;i++)
+    {
+        for (int j=i+1;j<count;j++)
+        {
+            if (strcmp(b[i].title,b[j].title)>0)
+            {
+                book temp=b[i];
+                b[i]=b[j];
+                b[j]=temp;//rearranging
+            }
+        }
+    }
+
+    for (int i=0;i<count;i++)
+    {
+        printf("ISBN:%s\n", b[i].isbn);
+        printf("Title:%s\n", b[i].title);
+        printf("Author:%s\n", b[i].author_name);
+        printf("Quantity:%d\n", b[i].quantity);
+        printf("Price:%.2f$\n", b[i].price);
+        printf("Published:%d %d\n\n", b[i].pub_date.month, b[i].pub_date.year);
+    }
+}
 
 
 
@@ -150,7 +182,7 @@ int delete(book b[],int count)
 int main() {
     book b[100];
     int count=load(b);//we named it count because we made the function load return i which is the number of books//
-  count=delete(b,count);
+  print(b, count);
 
     return 0;
 }
