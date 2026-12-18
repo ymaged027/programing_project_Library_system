@@ -4,7 +4,7 @@
 typedef struct {
   int month;
   int year;
-} publication_date; // ll
+} publication_date;
 typedef struct {
   char isbn[14]; // 14 because 13 digit +\0
   char title[100];
