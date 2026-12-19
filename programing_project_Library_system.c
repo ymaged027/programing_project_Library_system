@@ -150,14 +150,29 @@ int add(book b[],int count)
 int delete(book b[],int count)
 {
     int i;
-    char isbn[13];
+    char isbn[14];
     printf("Enter the ISBN number of the book you want to delete:");
     scanf("%13s",isbn);
-    for(i=0; i<count; i++)
     {
-        if (strcmp(isbn,b[i].isbn)==0)
+        if (strlen(isbn)!=13)
+    {
+        printf("Invalid ISBN! Must be 13 digits\n");
+        return count;
+    }
+    else
+    for (int i=0;i<13;i++)
+    {
+        if (isbn[i]<'0'||isbn[i]>'9')
+        {
+            printf("Invalid ISBN! Numbers only\n");
+            return count;
+        }
+    }
+    for(i=0; i<count; i++)
+    if (strcmp(isbn,b[i].isbn)==0)
             break;
     }
+
     if(i==count)//the loop didnt break because the input isbn didnt match any of the books
     {
         printf("Book not found\n");
@@ -346,5 +361,4 @@ int main()
     }
     return 0;
 }
-
 
