@@ -170,7 +170,55 @@ void print(book b[], int count)
         printf("Published:%d %d\n\n", b[i].pub_date.month, b[i].pub_date.year);
     }
 }
+/*===Modify function===*/
+int modify(book b[],int count)
+{
+    char isbn[14];
+    int found=0;
+    printf("Enter the ISBN number of the book you want to modify:");
+    scanf("%13s",isbn);
+    int i;
+    for(i=0;i<count;i++)
+    {
+       if(strcmp(isbn,b[i].isbn)==0)
+            break;
+    }
+    if(i==count)
+    {
+        printf("Book not found\n");
+        return -1;
+    }
+    printf("Enter The new title: ");
+    scanf(" %99[^\n]",b[i].title);//[^\n] keeps reading until you hit space
+    printf("Enter new author name:\n ");
+    scanf(" %99[^\n]",b[i].author_name);
+    printf("Enter new quantity:\n ");
+    scanf("%d",&b[i].quantity);
+    printf("Enter new price:\n ");
+    scanf("%f",&b[i].price);
+    printf("Enter new publication date (month-year):\n ");
+    scanf("%d-%d",&b[i].pub_date.month,&b[i].pub_date.year);
+FILE *f1=fopen("book.txt","w");
+    if (f1==NULL)
+    {
+        printf("couldn't open the file");
+        exit(1);
+    }
 
+    for (int j=0;j<count;j++)
+    {
+        fprintf(f1,"%s,",b[j].isbn);
+    fprintf(f1,"%s,",b[j].title);
+    fprintf(f1,"%s,",b[j].author_name);
+    fprintf(f1,"%d,",b[j].quantity);
+    fprintf(f1,"%.2f,",b[j].price);
+    fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
+    }
+printf("Book modified :)\n");
+
+fclose(f1);
+return 1;
+}
 
 
 
@@ -182,7 +230,7 @@ void print(book b[], int count)
 int main() {
     book b[100];
     int count=load(b);//we named it count because we made the function load return i which is the number of books//
-  print(b, count);
+    modify(b,count);
 
     return 0;
 }
