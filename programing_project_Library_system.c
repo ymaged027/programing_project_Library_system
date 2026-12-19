@@ -41,8 +41,11 @@ int load(book b[])
     return i;//thats the number of books//
 }
 /*===Search function===*/
-int search (book b[],int count,char isbn[])
+int search (book b[],int count)
 {
+   char isbn[14];
+   printf("Enter the ISBN number of the book you want to search:");
+    scanf("%13s",isbn);
    int found=0;
    for(int i=0;i<count;i++)
    {
@@ -68,12 +71,15 @@ return 1;
 int add(book b[],int count)
 {
     char isbn[14];
-    printf("\nEnter the ISBN number:");
+    printf("Enter the ISBN number:");
     scanf("%13s",isbn);
-    if(search(b,count,isbn)!=-1)//to make sure no duplicates//
+    for(int i=0;i<count;i++)//to make sure no duplicates//
     {
+        if(strcmp(isbn,b[i].isbn)==0)
+        {
         printf("BOOK ALREADY EXISTS!\n");
         return count; //returning the original number of books because no book got added//
+    }
     }
     strcpy(b[count].isbn,isbn);//like doing b[count]==isbn but we cant do it because its a String//
     printf("Enter the title: ");
@@ -101,6 +107,7 @@ int add(book b[],int count)
     fprintf(f1,"%.2f,",b[count].price);
     fprintf(f1,"%d-%d\n",b[count].pub_date.month,b[count].pub_date.year);
     fclose(f1);
+    printf("\nBook added successfully :)");
 
     return count+1;
 }
@@ -198,7 +205,8 @@ int modify(book b[],int count)
     scanf("%f",&b[i].price);
     printf("Enter new publication date (month-year):\n ");
     scanf("%d-%d",&b[i].pub_date.month,&b[i].pub_date.year);
-FILE *f1=fopen("book.txt","w");
+FILE *f1=fopen("book.txt","w");//Normally the fopen("book.txt","w") will clear book.txt but since all
+                               //the books are sitting inside b[] array in memory since load(b) already copied them in the main()
     if (f1==NULL)
     {
         printf("couldn't open the file");
@@ -230,8 +238,7 @@ return 1;
 int main() {
     book b[100];
     int count=load(b);//we named it count because we made the function load return i which is the number of books//
-    modify(b,count);
+    add(b,count);
 
     return 0;
 }
-
