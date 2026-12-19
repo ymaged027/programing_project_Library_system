@@ -1,18 +1,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct{
-int month;
-int year;
-}publication_date;
-typedef struct{
+typedef struct
+{
+    int month;
+    int year;
+} publication_date;
+typedef struct
+{
     char isbn[14]; //14 because 13 digit +\0
     char title[100];
     char author_name[100];
     int quantity;
     float price;
     publication_date pub_date;
-}book;
+} book;
 /*===Load function===*/
 int load(book b[])
 {
@@ -35,7 +37,7 @@ int load(book b[])
         fscanf(f1,"%d-%d\n",&b[i].pub_date.month,&b[i].pub_date.year);
 
         //printf("\n%s,%s,%s,%d,%f,%d-%d",b[i].isbn,b[i].title,b[i].author_name,b[i].quantity,b[i].price,b[i].pub_date.month,b[i].pub_date.year);
-    i++;
+        i++;
     }
     fclose(f1);
     return i;//thats the number of books//
@@ -43,29 +45,42 @@ int load(book b[])
 /*===Search function===*/
 int search (book b[],int count)
 {
-   char isbn[14];
-   printf("Enter the ISBN number of the book you want to search:");
+    char isbn[14];
+    printf("Enter the ISBN number of the book you want to search:");
     scanf("%13s",isbn);
-   int found=0;
-   for(int i=0;i<count;i++)
-   {
-       if(strcmp(isbn,b[i].isbn)==0)
-       {
-          printf("ISBN:%s\n",b[i].isbn);
-          printf("Title:%s\n",b[i].title);
-          printf("Author:%s\n",b[i].author_name);
-          printf("Quantity:%d\n",b[i].quantity);
-          printf("Price:%.2f$\n",b[i].price);
-          printf("Published:%d %d\n",b[i].pub_date.month,b[i].pub_date.year);
-       found=1;
-       }
-   }
+    if (strlen(isbn) != 13)//condition to make the user put a real ISBN of 13 digit
+    {
+        printf("Invalid ISBN! Must be 13 digits\n");
+        return count;
+    }
+    for (int i = 0; i < 13; i++)//We made it i<13 not i<=13 because the code runs from the 0 index,d and why stopping at 12? because the index 13 holds \0
+    {
+        if (isbn[i]<'0'||isbn[i]>'9')
+        {
+            printf("Invalid ISBN! Numbers only\n");
+            return count;
+        }
+    }
+    int found=0;
+    for(int i=0; i<count; i++)
+    {
+        if(strcmp(isbn,b[i].isbn)==0)
+        {
+            printf("ISBN:%s\n",b[i].isbn);
+            printf("Title:%s\n",b[i].title);
+            printf("Author:%s\n",b[i].author_name);
+            printf("Quantity:%d\n",b[i].quantity);
+            printf("Price:%.2f$\n",b[i].price);
+            printf("Published:%d %d\n",b[i].pub_date.month,b[i].pub_date.year);
+            found=1;
+        }
+    }
     if(!found)
     {
         printf("Book not found\n");
         return -1;
     }
-return 1;
+    return 1;
 }
 /*===Add function===*/
 int add(book b[],int count)
@@ -73,13 +88,28 @@ int add(book b[],int count)
     char isbn[14];
     printf("Enter the ISBN number:");
     scanf("%13s",isbn);
-    for(int i=0;i<count;i++)//to make sure no duplicates//
+    if (strlen(isbn) != 13)
+    {
+        printf("Invalid ISBN! Must be 13 digits\n");
+        return count;
+    }
+    for (int i = 0; i < 13; i++)
+    {
+        if (isbn[i]<'0'||isbn[i]>'9')
+        {
+            printf("Invalid ISBN! Numbers only\n");
+            return count;
+        }
+    }
+
+
+    for(int i=0; i<count; i++) //to make sure no duplicates//
     {
         if(strcmp(isbn,b[i].isbn)==0)
         {
-        printf("BOOK ALREADY EXISTS!\n");
-        return count; //returning the original number of books because no book got added//
-    }
+            printf("BOOK ALREADY EXISTS!\n");
+            return count; //returning the original number of books because no book got added//
+        }
     }
     strcpy(b[count].isbn,isbn);//like doing b[count]==isbn but we cant do it because its a String//
     printf("Enter the title: ");
@@ -92,7 +122,11 @@ int add(book b[],int count)
     scanf("%f",&b[count].price);
     printf("Enter the publication date(month-year): ");
     scanf("%d-%d",&b[count].pub_date.month,&b[count].pub_date.year);
-
+ if (b[count].pub_date.month<1||b[count].pub_date.month>12||b[count].pub_date.year<1||b[count].pub_date.year>2026)
+    {
+        printf("Invalid date!\n");
+        return count;
+    }
     FILE *f1;
     f1=fopen("book.txt","a");
     if(f1==NULL)
@@ -118,7 +152,7 @@ int delete(book b[],int count)
     char isbn[14];
     printf("Enter the ISBN number of the book you want to delete:");
     scanf("%13s",isbn);
-    for(i=0;i<count;i++)
+    for(i=0; i<count; i++)
     {
         if (strcmp(isbn,b[i].isbn)==0)
             break;
@@ -131,14 +165,14 @@ int delete(book b[],int count)
     b[i]=b[count-1];
     count--;
     FILE *f1=fopen("book.txt","w");
-    for (int j=0;j<count;j++)//rewrites every remaining book
+    for (int j=0; j<count; j++) //rewrites every remaining book
     {
-      fprintf(f1,"%s,",b[j].isbn);
-    fprintf(f1,"%s,",b[j].title);
-    fprintf(f1,"%s,",b[j].author_name);
-    fprintf(f1,"%d,",b[j].quantity);
-    fprintf(f1,"%.2f,",b[j].price);
-    fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
+        fprintf(f1,"%s,",b[j].isbn);
+        fprintf(f1,"%s,",b[j].title);
+        fprintf(f1,"%s,",b[j].author_name);
+        fprintf(f1,"%d,",b[j].quantity);
+        fprintf(f1,"%.2f,",b[j].price);
+        fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
     }
     fclose(f1);
     printf("Book deleted\n");
@@ -154,9 +188,9 @@ void print(book b[], int count)
         return;
     }
 
-    for(int i=0;i<count-1;i++)
+    for(int i=0; i<count-1; i++)
     {
-        for (int j=i+1;j<count;j++)
+        for (int j=i+1; j<count; j++)
         {
             if (strcmp(b[i].title,b[j].title)>0)
             {
@@ -167,7 +201,7 @@ void print(book b[], int count)
         }
     }
 
-    for (int i=0;i<count;i++)
+    for (int i=0; i<count; i++)
     {
         printf("ISBN:%s\n", b[i].isbn);
         printf("Title:%s\n", b[i].title);
@@ -184,10 +218,23 @@ int modify(book b[],int count)
     int found=0;
     printf("Enter the ISBN number of the book you want to modify:");
     scanf("%13s",isbn);
-    int i;
-    for(i=0;i<count;i++)
+    if (strlen(isbn) != 13)//condition to make the user put a real isbn of 13 digit
     {
-       if(strcmp(isbn,b[i].isbn)==0)
+        printf("Invalid ISBN! Must be 13 digits\n");
+        return count;
+    }
+    for (int i = 0; i < 13; i++)//We made it i<13 not i<=13 because the code runs from the 0 index,d and why stopping at 12? because the index 13 holds \0
+    {
+        if (isbn[i]<'0'||isbn[i]>'9')
+        {
+            printf("Invalid ISBN! Numbers only\n");
+            return count;
+        }
+    }
+    int i;
+    for(i=0; i<count; i++)
+    {
+        if(strcmp(isbn,b[i].isbn)==0)
             break;
     }
     if(i==count)
@@ -205,27 +252,32 @@ int modify(book b[],int count)
     scanf("%f",&b[i].price);
     printf("Enter new publication date (month-year):\n ");
     scanf("%d-%d",&b[i].pub_date.month,&b[i].pub_date.year);
-FILE *f1=fopen("book.txt","w");//Normally the fopen("book.txt","w") will clear book.txt but since all
-                               //the books are sitting inside b[] array in memory since load(b) already copied them in the main()
+    if (b[count].pub_date.month<1||b[count].pub_date.month>12||b[count].pub_date.year<1||b[count].pub_date.year>2026)
+    {
+        printf("Invalid date!\n");
+        return count;
+    }
+    FILE *f1=fopen("book.txt","w");//Normally the fopen("book.txt","w") will clear book.txt but since all
+    //the books are sitting inside b[] array in memory since load(b) already copied them in the main()
     if (f1==NULL)
     {
         printf("couldn't open the file");
         exit(1);
     }
 
-    for (int j=0;j<count;j++)
+    for (int j=0; j<count; j++)
     {
         fprintf(f1,"%s,",b[j].isbn);
-    fprintf(f1,"%s,",b[j].title);
-    fprintf(f1,"%s,",b[j].author_name);
-    fprintf(f1,"%d,",b[j].quantity);
-    fprintf(f1,"%.2f,",b[j].price);
-    fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
+        fprintf(f1,"%s,",b[j].title);
+        fprintf(f1,"%s,",b[j].author_name);
+        fprintf(f1,"%d,",b[j].quantity);
+        fprintf(f1,"%.2f,",b[j].price);
+        fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
     }
-printf("Book modified :)\n");
+    printf("Book modified :)\n");
 
-fclose(f1);
-return 1;
+    fclose(f1);
+    return 1;
 }
 
 
@@ -235,10 +287,30 @@ return 1;
 
 
 
-int main() {
+int main()
+{
     book b[100];
+    char select[8];
     int count=load(b);//we named it count because we made the function load return i which is the number of books//
-    add(b,count);
+    printf("SELECT(1-7)\n1-ADD\n2-DELETE\n3-SEARCH\n4-PRINT\n5-SAVE\n6-QUIT\n7-MODIFY\n");
+    scanf("%7s",select);
+    if (strcmp(select,"1")==0)
+        count=add(b,count);
+    else if (strcmp(select,"2")==0)
+        count=delete(b,count);
+    else if (strcmp(select,"3")==0)
+        search(b,count);
+    else if (strcmp(select,"4")==0)
+        print(b,count);
+    else if (strcmp(select,"7")==0)
+        modify(b,count);
+    else
+        printf("Invalid choice! Enter 1-7.\n");
+
+
+
+
 
     return 0;
 }
+
