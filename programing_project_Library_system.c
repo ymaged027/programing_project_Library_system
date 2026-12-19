@@ -99,12 +99,12 @@ int add(book b[],int count)
     char isbn[14];
     printf("Enter the ISBN number:");
     scanf("%13s",isbn);
-    if (strlen(isbn) != 13)
+    if (strlen(isbn)!=13)
     {
         printf("Invalid ISBN! Must be 13 digits\n");
         return count;
     }
-    for (int i = 0; i < 13; i++)
+    for (int i=0;i<13;i++)
     {
         if (isbn[i]<'0'||isbn[i]>'9')
         {
@@ -139,20 +139,6 @@ int add(book b[],int count)
         printf("Invalid date!\n");
         return count;
     }
-    FILE *f1;
-    f1=fopen("book.txt","a");
-    if(f1==NULL)
-    {
-        printf("couldn't open the file");
-        exit (1);
-    }
-    fprintf(f1,"%s,",b[count].isbn);
-    fprintf(f1,"%s,",b[count].title);
-    fprintf(f1,"%s,",b[count].author_name);
-    fprintf(f1,"%d,",b[count].quantity);
-    fprintf(f1,"%.2f,",b[count].price);
-    fprintf(f1,"%d-%d\n",b[count].pub_date.month,b[count].pub_date.year);
-    fclose(f1);
     printf("\nBook added successfully :)");
 
     return count+1;
@@ -179,17 +165,6 @@ int delete(book b[],int count)
     }
     b[i]=b[count-1];
     count--;
-    FILE *f1=fopen("book.txt","w");
-    for (int j=0; j<count; j++) //rewrites every remaining book
-    {
-        fprintf(f1,"%s,",b[j].isbn);
-        fprintf(f1,"%s,",b[j].title);
-        fprintf(f1,"%s,",b[j].author_name);
-        fprintf(f1,"%d,",b[j].quantity);
-        fprintf(f1,"%.2f,",b[j].price);
-        fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
-    }
-    fclose(f1);
     printf("Book deleted\n");
     return count;//returns the new count
 }
@@ -246,7 +221,7 @@ int modify(book b[],int count)
         printf("Invalid ISBN! Must be 13 digits\n");
         return count;
     }
-    for (int i = 0; i < 13; i++)//We made it i<13 not i<=13 because the code runs from the 0 index,d and why stopping at 12? because the index 13 holds \0
+    for (int i=0;i<13;i++)//We made it i<13 not i<=13 because the code runs from the 0 index,d and why stopping at 12? because the index 13 holds \0
     {
         if (isbn[i]<'0'||isbn[i]>'9')
         {
@@ -275,31 +250,12 @@ int modify(book b[],int count)
     scanf("%f",&b[i].price);
     printf("Enter new publication date (month-year):\n ");
     scanf("%d-%d",&b[i].pub_date.month,&b[i].pub_date.year);
-    if (b[count].pub_date.month<1||b[count].pub_date.month>12||b[count].pub_date.year<1||b[count].pub_date.year>2026)
+    if (b[i].pub_date.month<1||b[i].pub_date.month>12||b[i].pub_date.year<1||b[i].pub_date.year>2026)
     {
         printf("Invalid date!\n");
         return count;
     }
-    FILE *f1=fopen("book.txt","w");//Normally the fopen("book.txt","w") will clear book.txt but since all
-    //the books are sitting inside b[] array in memory since load(b) already copied them in the main() it will not clear the book.txt
-    if (f1==NULL)
-    {
-        printf("couldn't open the file");
-        exit(1);
-    }
-
-    for (int j=0; j<count; j++)
-    {
-        fprintf(f1,"%s,",b[j].isbn);
-        fprintf(f1,"%s,",b[j].title);
-        fprintf(f1,"%s,",b[j].author_name);
-        fprintf(f1,"%d,",b[j].quantity);
-        fprintf(f1,"%.2f,",b[j].price);
-        fprintf(f1,"%d-%d\n",b[j].pub_date.month,b[j].pub_date.year);
-    }
     printf("Book modified :)\n");
-
-    fclose(f1);
     return 1;
 }
 
@@ -390,3 +346,4 @@ int main()
     }
     return 0;
 }
+
