@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/*===Book structure===*/
 typedef struct
 {
     int month;
     int year;
-} publication_date;
+}publication_date;
+
 typedef struct
 {
     char isbn[14]; //14 because 13 digit +\0
@@ -15,6 +17,10 @@ typedef struct
     float price;
     publication_date pub_date;
 } book;
+
+
+
+
 /*===Load function===*/
 int load(book b[])
 {
@@ -24,7 +30,7 @@ int load(book b[])
     if(f1==NULL)
     {
         printf("couldn't open the file");
-        exit (1);
+        exit (1);//we used 1 instead of 0 because 1 means it means the code stopped because of an error
     }
     i=0;
     while(!feof(f1))
@@ -35,13 +41,14 @@ int load(book b[])
         fscanf(f1,"%d,",&b[i].quantity);
         fscanf(f1,"%f,",&b[i].price);
         fscanf(f1,"%d-%d\n",&b[i].pub_date.month,&b[i].pub_date.year);
-
-        //printf("\n%s,%s,%s,%d,%f,%d-%d",b[i].isbn,b[i].title,b[i].author_name,b[i].quantity,b[i].price,b[i].pub_date.month,b[i].pub_date.year);
         i++;
     }
     fclose(f1);
     return i;//thats the number of books//
 }
+
+
+
 /*===Search function===*/
 int search (book b[],int count)
 {
@@ -82,6 +89,10 @@ int search (book b[],int count)
     }
     return 1;
 }
+
+
+
+
 /*===Add function===*/
 int add(book b[],int count)
 {
@@ -123,6 +134,7 @@ int add(book b[],int count)
     printf("Enter the publication date(month-year): ");
     scanf("%d-%d",&b[count].pub_date.month,&b[count].pub_date.year);
  if (b[count].pub_date.month<1||b[count].pub_date.month>12||b[count].pub_date.year<1||b[count].pub_date.year>2026)
+    //if condition to check if the date is valid
     {
         printf("Invalid date!\n");
         return count;
@@ -145,6 +157,9 @@ int add(book b[],int count)
 
     return count+1;
 }
+
+
+
 /*===Delete function===*/
 int delete(book b[],int count)
 {
@@ -179,6 +194,9 @@ int delete(book b[],int count)
     return count;//returns the new count
 }
 
+
+
+
 /*===Print function===*/
 void print(book b[], int count)
 {
@@ -188,11 +206,12 @@ void print(book b[], int count)
         return;
     }
 
-    for(int i=0; i<count-1; i++)
+    for(int i=0; i<count-1; i++)//we make it count-1 because if we did count only there will be nothing after it to compare it and arrange it
     {
-        for (int j=i+1; j<count; j++)
+        for (int j=i+1; j<count; j++)//checks the book after the b[i]
         {
-            if (strcmp(b[i].title,b[j].title)>0)
+            if (strcmp(b[i].title,b[j].title)>0)//sorting based on title: the if condition checking if the b[i] comes after b[j] in the alphabet
+                                                //if b[i] comes after b[j] we switch them together
             {
                 book temp=b[i];
                 b[i]=b[j];
@@ -201,7 +220,7 @@ void print(book b[], int count)
         }
     }
 
-    for (int i=0; i<count; i++)
+    for (int i=0;i<count;i++)
     {
         printf("ISBN:%s\n", b[i].isbn);
         printf("Title:%s\n", b[i].title);
@@ -211,6 +230,10 @@ void print(book b[], int count)
         printf("Published:%d %d\n\n", b[i].pub_date.month, b[i].pub_date.year);
     }
 }
+
+
+
+
 /*===Modify function===*/
 int modify(book b[],int count)
 {
@@ -258,7 +281,7 @@ int modify(book b[],int count)
         return count;
     }
     FILE *f1=fopen("book.txt","w");//Normally the fopen("book.txt","w") will clear book.txt but since all
-    //the books are sitting inside b[] array in memory since load(b) already copied them in the main()
+    //the books are sitting inside b[] array in memory since load(b) already copied them in the main() it will not clear the book.txt
     if (f1==NULL)
     {
         printf("couldn't open the file");
@@ -283,34 +306,87 @@ int modify(book b[],int count)
 
 
 
+/*===Save function===*/
+void save(book b[], int count)
+{
+    FILE *f1;
+    f1=fopen("book.txt","w");
+    if(f1==NULL)
+    {
+        printf("couldn't open the file\n");
+        exit(1);
+    }
+    for (int i=0;i<count;i++)
+    {
+        fprintf(f1,"%s,",b[i].isbn);
+        fprintf(f1,"%s,",b[i].title);
+        fprintf(f1,"%s,",b[i].author_name);
+        fprintf(f1,"%d,",b[i].quantity);
+        fprintf(f1,"%.2f,",b[i].price);
+        fprintf(f1,"%d-%d\n",b[i].pub_date.month,b[i].pub_date.year);
+    }
+
+    fclose(f1);
+    printf("Books saved successfully :)\n");
+}
 
 
 
 
+/*===Quit function===*/
+void quit()
+{
+    char choice[3];
+    printf("WARNING: All unsaved changes will be discarded!\n");
+    printf("Are you sure you want to quit? (y/n): ");
+    scanf("%2s", choice);
+
+    if (strcmp(choice,"y")==0||strcmp(choice,"Y")==0)
+    {
+        printf("Done\n");
+        exit(0);//we used exit because the function is void we cant use return
+                //we did 0 instead of 1 because 0 means it finished normally without errors
+    }
+   else if(strcmp(choice,"n")==0||strcmp(choice,"N")==0)
+    {
+        printf("Quit cancelled.\n");
+    }
+    else
+    {
+        printf("Choose a valid letter y or n\n");
+    }
+}
+
+
+
+
+/*===Main===*/
 int main()
 {
     book b[100];
     char select[8];
-    int count=load(b);//we named it count because we made the function load return i which is the number of books//
-    printf("SELECT(1-7)\n1-ADD\n2-DELETE\n3-SEARCH\n4-PRINT\n5-SAVE\n6-QUIT\n7-MODIFY\n");
-    scanf("%7s",select);
-    if (strcmp(select,"1")==0)
-        count=add(b,count);
-    else if (strcmp(select,"2")==0)
-        count=delete(b,count);
-    else if (strcmp(select,"3")==0)
-        search(b,count);
-    else if (strcmp(select,"4")==0)
-        print(b,count);
-    else if (strcmp(select,"7")==0)
-        modify(b,count);
-    else
-        printf("Invalid choice! Enter 1-7.\n");
+    int count=load(b);//we named it count because we made the function load return i which is the number of books
+    while (1)//we chose 1 because it repeats as long as the condition is true "infinite loop" it only stops when the use choses quit
+    {
+        printf("\nSELECT(1-7)\n1-ADD\n2-DELETE\n3-SEARCH\n4-PRINT\n5-SAVE\n6-QUIT\n7-MODIFY\n");
+        scanf("%7s", select);
 
-
-
-
-
+        if (strcmp(select,"1")==0)
+            count=add(b,count);
+        else if (strcmp(select,"2")==0)
+            count=delete(b,count);
+        else if (strcmp(select,"3")==0)
+            search(b,count);
+        else if (strcmp(select,"4")==0)
+            print(b, count);
+        else if (strcmp(select,"5")==0)
+            save(b,count);
+        else if (strcmp(select,"6")==0)
+            quit();
+        else if (strcmp(select,"7")==0)
+            modify(b,count);
+        else
+            printf("Invalid choice! Enter 1-7.\n");
+    }
     return 0;
 }
-
