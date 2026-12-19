@@ -150,7 +150,7 @@ int add(book b[],int count)
 int delete(book b[],int count)
 {
     int i;
-    char isbn[14];
+    char isbn[13];
     printf("Enter the ISBN number of the book you want to delete:");
     scanf("%13s",isbn);
     for(i=0; i<count; i++)
@@ -346,4 +346,5 @@ int main()
     }
     return 0;
 }
+
 
