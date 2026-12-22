@@ -1,0 +1,30 @@
+Changes made from libirary_system_v2.c to library_system_v3.c
+==============================================================
+
+1. Fixed filename in load() and save()
+   - Changed "book.txt" to "books.txt" to match the project PDF requirement.
+
+2. Fixed while (!feof(f1)) bug in load()
+   - Replaced while (!feof(f1)) with while (fscanf(...) == 7).
+   - Previously, feof() only triggered after a failed read, which caused load()
+     to increment i one extra time and add a garbage/empty book at the end.
+
+3. Fixed missing return in modify() for negative price
+   - Added "return count;" inside if (t.price < 0).
+   - Previously, it printed the error message but kept running and saved the
+     negative price anyway.
+
+4. Fixed ISBN input buffer clearing in delete()
+   - Changed scanf("%13s", isbn) to scanf("%99s", isbn) and added:
+     while ((a = getchar()) != '\n' && a != EOF) ;
+   - This matches search(), add(), and modify() so entering a 14+ digit ISBN
+     does not leave leftover characters in stdin.
+
+5. Added month names for printing in search() and print()
+   - Added a global months[] array so dates print like "Published:December 2008"
+     instead of "Published:12 2008", matching the PDF example format.
+
+6. Matched exact error messages from the project PDF
+   - "Book not found" -> "Error: Book not found"
+   - "BOOK ALREADY EXISTS!" -> "Error: Duplicate ISBN."
+   - "Invalid choice! Enter 1-7." -> "Error: Invalid command"

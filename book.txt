@@ -1,0 +1,8 @@
+9780135957059,The Pragmatic Programmer,David Thomas & Andrew Hunt,12,49.99,9-2019
+9780441172719,Dune,Frank Herbert,5,18.00,8-1965
+9780132350884,Clean Code,Robert C. Martin,9,44.99,8-2008
+9780735211292,Atomic Habits,James Clear,15,27.00,10-2018
+9780262033848,Introduction to Algorithms,Thomas H. Cormen,4,89.95,7-2009
+9780201633610,Design Patterns,Gang of Four,6,54.50,10-1994
+9780547928227,The Hobbit,J. R. R. Tolkien,11,16.99,9-1937
+9780060850524,Brave New World,Aldous Huxley,8,14.50,2-1932

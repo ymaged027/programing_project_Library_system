@@ -271,6 +271,7 @@ int modify(book b[], int count) {
   scanf("%f", &t.price);
   if (t.price < 0) {
     printf("Enter a positive number or 0\n");
+    return count;
   }
   printf("Enter new publication date (month-year):\n ");
   scanf("%d-%d", &t.pub_date.month, &t.pub_date.year);
