@@ -1,0 +1,28 @@
+~/Desktop/programing_project_Library_system/libirary_system_v2.c is a huge improvement! Great additions:
+
+  • Using a temp copy book t in modify() so invalid input never corrupts the real book.
+  • Checking for commas in title/author (strchr) so the CSV format won't break.
+  • Validating non-negative quantity and price.
+  • Clearing leftover input and using char isbn[100] in search(), add(), and modify().
+  • Case-insensitive sorting with _stricmp() in print() (note: Windows-only, works fine with GCC/MSVC on Windows).
+  • Fixed the unused variable, comment typo, and return values in modify().
+
+  Remaining Bugs to Fix
+
+  1. Missing return count; in modify() for negative price (lines 269–271):
+    if (t.price < 0) {
+      printf("Enter a positive number or 0\n");
+      return count; // <-- missing! Otherwise it continues and saves the negative price
+    }
+
+  2. Filename is still "book.txt" in load() and save() — the PDF asks for "books.txt".
+  3. while (!feof(f1)) in load(): Still runs one extra time at the end of the file and adds a garbage entry. Replace
+  it with checking fscanf(...) == 7.
+  4. delete() uses scanf("%13s", isbn) without clearing the buffer: Match what you did in search()/add()/modify()
+  (scanf("%99s", isbn) + the getchar() loop) so typing a 14+ digit ISBN doesn't mess up the next menu prompt.
+
+  Optional Polish
+
+  • Print the month name (Published: December 2008) instead of the number (Published: 12 2008).
+  • Match the PDF's exact error strings if your TA checks strictly ("Error: Duplicate ISBN.", "Error: Book not found",
+  "Error: Invalid command").
