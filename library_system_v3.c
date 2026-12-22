@@ -17,11 +17,6 @@ typedef struct {
   publication_date pub_date;
 } book;
 
-const char *months[] = {
-  "", "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-};
-
 /*===Load function===*/
 int load(book b[]) {
   int i;
@@ -78,16 +73,12 @@ int search(book b[], int count) {
       printf("Author:%s\n", b[i].author_name);
       printf("Quantity:%d\n", b[i].quantity);
       printf("Price:%.2f$\n", b[i].price);
-      printf("Published:%s %d\n",
-             (b[i].pub_date.month >= 1 && b[i].pub_date.month <= 12)
-                 ? months[b[i].pub_date.month]
-                 : "Unknown",
-             b[i].pub_date.year);
+      printf("Published:%d %d\n", b[i].pub_date.month, b[i].pub_date.year);
       found = 1;
     }
   }
   if (!found) {
-    printf("Error: Book not found\n");
+    printf("Book not found\n");
     return -1;
   }
   return 1;
@@ -115,7 +106,7 @@ int add(book b[], int count) {
   for (int i = 0; i < count; i++) // to make sure no duplicates//
   {
     if (strcmp(isbn, b[i].isbn) == 0) {
-      printf("Error: Duplicate ISBN.\n");
+      printf("BOOK ALREADY EXISTS!\n");
       return count; // returning the original number of books because no book
                     // got added//
     }
@@ -183,7 +174,7 @@ int delete(book b[], int count) {
   if (i == count) // the loop didnt break because the input isbn didnt match any
                   // of the books
   {
-    printf("Error: Book not found\n");
+    printf("Book not found\n");
     return count;
   }
   b[i] = b[count - 1];
@@ -224,11 +215,7 @@ void print(book b[], int count) {
     printf("Author:%s\n", b[i].author_name);
     printf("Quantity:%d\n", b[i].quantity);
     printf("Price:%.2f$\n", b[i].price);
-    printf("Published:%s %d\n\n",
-           (b[i].pub_date.month >= 1 && b[i].pub_date.month <= 12)
-               ? months[b[i].pub_date.month]
-               : "Unknown",
-           b[i].pub_date.year);
+    printf("Published:%d %d\n\n", b[i].pub_date.month, b[i].pub_date.year);
   }
 }
 
@@ -263,7 +250,7 @@ int modify(book b[], int count) {
       break;
   }
   if (i == count) {
-    printf("Error: Book not found\n");
+    printf("Book not found\n");
     return count;
   }
   t = b[i]; // the copy of the old book
@@ -367,7 +354,7 @@ int main() {
     else if (strcmp(select, "7") == 0)
       modify(b, count);
     else
-      printf("Error: Invalid command\n");
+      printf("Invalid choice! Enter 1-7.\n");
   }
   return 0;
 }

@@ -2,29 +2,24 @@ Changes made from libirary_system_v2.c to library_system_v3.c
 ==============================================================
 
 1. Fixed filename in load() and save()
-   - Changed "book.txt" to "books.txt" to match the project PDF requirement.
+   - Change: Changed "book.txt" to "books.txt".
+   - Reason: The project PDF specifically requires loading from and saving to
+     "books.txt". Using "book.txt" would fail to open the graded test file.
 
 2. Fixed while (!feof(f1)) bug in load()
-   - Replaced while (!feof(f1)) with while (fscanf(...) == 7).
-   - Previously, feof() only triggered after a failed read, which caused load()
-     to increment i one extra time and add a garbage/empty book at the end.
+   - Change: Replaced while (!feof(f1)) with while (fscanf(...) == 7).
+   - Reason: In C, feof() only becomes true *after* a read fails. This caused
+     load() to loop one extra time at the end of the file, increment i, and
+     add a garbage/empty book to the array.
 
 3. Fixed missing return in modify() for negative price
-   - Added "return count;" inside if (t.price < 0).
-   - Previously, it printed the error message but kept running and saved the
-     negative price anyway.
+   - Change: Added "return count;" inside if (t.price < 0).
+   - Reason: Without return count;, the program printed the error message but
+     kept running and still saved the negative price into the book.
 
 4. Fixed ISBN input buffer clearing in delete()
-   - Changed scanf("%13s", isbn) to scanf("%99s", isbn) and added:
+   - Change: Changed scanf("%13s", isbn) to scanf("%99s", isbn) and added:
      while ((a = getchar()) != '\n' && a != EOF) ;
-   - This matches search(), add(), and modify() so entering a 14+ digit ISBN
-     does not leave leftover characters in stdin.
-
-5. Added month names for printing in search() and print()
-   - Added a global months[] array so dates print like "Published:December 2008"
-     instead of "Published:12 2008", matching the PDF example format.
-
-6. Matched exact error messages from the project PDF
-   - "Book not found" -> "Error: Book not found"
-   - "BOOK ALREADY EXISTS!" -> "Error: Duplicate ISBN."
-   - "Invalid choice! Enter 1-7." -> "Error: Invalid command"
+   - Reason: If a user typed more than 13 characters, the leftover characters
+     stayed in stdin and got read by the next menu prompt (causing an invalid
+     command error). This now matches search(), add(), and modify().
